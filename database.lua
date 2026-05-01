@@ -238,17 +238,22 @@ end
 
 -- Free unused locale data to reduce memory (~65MB savings)
 -- The "loc" reference already points to the correct table, so we can safely
--- nil out all other locale tables and let them be garbage collected
+-- nil out all other locale tables and let them be garbage collected.
+-- Keep quest locale tables so the quest log translation dropdown can switch
+-- languages after startup.
 for id, db in pairs(dbs) do
-  for locale in pairs(pfDB.locales) do
-    if pfDB[db][locale] and pfDB[db][locale] ~= pfDB[db]["loc"] then
-      pfDB[db][locale] = nil
+  if db ~= "quests" then
+    for locale in pairs(pfDB.locales) do
+      if pfDB[db][locale] and pfDB[db][locale] ~= pfDB[db]["loc"] then
+        pfDB[db][locale] = nil
+      end
+    end
+
+    if pfDB[db]["enUS"] and pfDB[db]["enUS"] ~= pfDB[db]["loc"] then
+      pfDB[db]["enUS"] = nil
     end
   end
-  -- Also free enUS if it's not the active locale (enUS may not be in pfDB.locales)
-  if pfDB[db]["enUS"] and pfDB[db]["enUS"] ~= pfDB[db]["loc"] then
-    pfDB[db]["enUS"] = nil
-  end
+
   -- Free expansion patch data (already merged into base tables)
   pfDB[db]["data-tbc"] = nil
   pfDB[db]["data-wotlk"] = nil

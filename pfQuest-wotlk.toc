@@ -10,8 +10,10 @@
 
 init\data.xml
 init\enUS.xml
+init\zhCN.xml
 
 init\data-tbc.xml
 init\enUS-tbc.xml
+init\zhCN-tbc.xml
 
 init\addon.xml

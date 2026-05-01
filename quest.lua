@@ -754,6 +754,16 @@ function pfQuest:AddQuestLogIntegration()
     pfUI.api.SkinButton(pfQuest.buttonClean)
     pfUI.api.SkinButton(pfQuest.buttonReset)
   end
+
+  pfQuest.buttonOnline:Hide()
+  pfQuest.buttonLanguage:Hide()
+
+  if QuestLogFrame and not pfQuest.questLogShowHooked then
+    pfQuest.questLogShowHooked = true
+    QuestLogFrame:HookScript("OnShow", function()
+      QuestLog_Update()
+    end)
+  end
 end
 
 function pfQuest:AddWorldMapIntegration()
@@ -950,8 +960,10 @@ QuestLog_Update = function()
   end
 
   if pfQuest_config["questlogbuttons"] == "1" then
-    local questids = pfDatabase:GetQuestIDs(GetQuestLogSelection())
-    if questids and questids[1] and tonumber(questids[1]) and pfQuest.questlog[questids[1]] then
+    local qlogid = GetQuestLogSelection()
+    local title, _, _, header = compat.GetQuestLogTitle(qlogid)
+    local questids = pfDatabase:GetQuestIDs(qlogid)
+    if questids and questids[1] and tonumber(questids[1]) and not header and title then
       pfQuest.buttonOnline:SetID(questids[1])
       pfQuest.buttonOnline:Show()
       pfQuest.buttonLanguage:Show()
